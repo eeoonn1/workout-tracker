@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Трекер тренировок</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    h1 {
+      color: #cbdd28;
+    }
+    input {
+      padding: 12px;
+      margin: 6px 0;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    button {
+      background: #8f13c9;
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    li {
+      background: #d87e18;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      list-style: none;
+    }
+    li button {
+  background: #8b1c1c;
+  padding: 4px 12px;
+  margin: 0 0 0 10px;
+  font-size: 14px;
+}
+  </style>
+</head>
+<body>
+  <h1>Трекер тренировок</h1>
+  <input id="exercise" type="text" placeholder="жим лёжа">
+  <input id="weight" type="number" placeholder="80 кг">
+  <input id="reps" type="text" placeholder="10-12 повторений">
+  <button onclick="addExercise()">Добавить</button>
+
+  <ul id="list"></ul>
+
+  <script>
+  let items = [];
+
+try {
+  items = JSON.parse(localStorage.getItem("workouts")) || [];
+} catch (e) {
+  items = [];
+}
+
+function save() {
+  try {
+    localStorage.setItem("workouts", JSON.stringify(items));
+  } catch (e) {}
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  items.forEach(function (item, index) {
+    const li = document.createElement("li");
+    li.innerText = item.name + " — " + item.weight + " кг × " + (item.reps || "?") ;
+
+    const del = document.createElement("button");
+    del.innerText = "✕";
+    del.onclick = function () {
+      items.splice(index, 1);
+      save();
+      render();
+    };
+
+    li.appendChild(del);
+    list.appendChild(li);
+  });
+}
+
+function addExercise() {
+  const name = document.getElementById("exercise").value;
+  const weight = document.getElementById("weight").value;
+  const reps = document.getElementById("reps").value;
+
+  if (name === "" || weight === "" || reps === "") {
+    alert("Заполни оба поля");
+    return;
+  }
+
+  items.push({ name: name, weight: weight, reps: reps });
+  save();
+  render();
+
+  document.getElementById("exercise").value = "";
+  document.getElementById("weight").value = "";
+  document.getElementById("reps").value = "";
+}
+
+render();
+  </script>
+</body>
+</html>
